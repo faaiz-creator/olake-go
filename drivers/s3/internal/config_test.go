@@ -231,34 +231,46 @@ func TestConfigParquetDefaults(t *testing.T) {
 
 func TestConfigPathPrefixNormalization(t *testing.T) {
 	tests := []struct {
-		name           string
-		pathPrefix     string
-		expectedPrefix string
+		name               string
+		pathPrefix         string
+		expectedPrefix     string
+		expectedListPrefix string
 	}{
 		{
-			name:           "path with leading slash",
-			pathPrefix:     "/data/files",
-			expectedPrefix: "data/files",
+			name:               "path with leading slash",
+			pathPrefix:         "/data/files",
+			expectedPrefix:     "data/files",
+			expectedListPrefix: "data/files",
 		},
 		{
-			name:           "path with trailing slash",
-			pathPrefix:     "data/files/",
-			expectedPrefix: "data/files",
+			name:               "path with trailing slash",
+			pathPrefix:         "data/files/",
+			expectedPrefix:     "data/files",
+			expectedListPrefix: "data/files/",
 		},
 		{
-			name:           "path with both slashes",
-			pathPrefix:     "/data/files/",
-			expectedPrefix: "data/files",
+			name:               "path with both slashes",
+			pathPrefix:         "/data/files/",
+			expectedPrefix:     "data/files",
+			expectedListPrefix: "data/files/",
 		},
 		{
-			name:           "path without slashes",
-			pathPrefix:     "data/files",
-			expectedPrefix: "data/files",
+			name:               "path without slashes",
+			pathPrefix:         "data/files",
+			expectedPrefix:     "data/files",
+			expectedListPrefix: "data/files",
 		},
 		{
-			name:           "empty path",
-			pathPrefix:     "",
-			expectedPrefix: "",
+			name:               "slash only path",
+			pathPrefix:         "/",
+			expectedPrefix:     "",
+			expectedListPrefix: "",
+		},
+		{
+			name:               "empty path",
+			pathPrefix:         "",
+			expectedPrefix:     "",
+			expectedListPrefix: "",
 		},
 	}
 
@@ -276,6 +288,7 @@ func TestConfigPathPrefixNormalization(t *testing.T) {
 			err := config.Validate()
 			assert.NoError(t, err)
 			assert.Equal(t, tt.expectedPrefix, config.PathPrefix)
+			assert.Equal(t, tt.expectedListPrefix, config.listPrefix())
 		})
 	}
 }

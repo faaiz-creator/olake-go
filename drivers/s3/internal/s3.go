@@ -121,7 +121,8 @@ func (s *S3) MaxRetries() int {
 
 // GetStreamNames discovers all files in the S3 bucket matching the configuration
 func (s *S3) GetStreamNames(ctx context.Context) ([]types.StreamID, error) {
-	logger.Infof("Discovering files in bucket: %s with prefix: %s", s.config.BucketName, s.config.PathPrefix)
+	listPrefix := s.config.listPrefix()
+	logger.Infof("Discovering files in bucket: %s with prefix: %s", s.config.BucketName, listPrefix)
 
 	// Initialize the map for grouped files
 	filesByStream := make(map[string][]FileObject)
@@ -132,7 +133,7 @@ func (s *S3) GetStreamNames(ctx context.Context) ([]types.StreamID, error) {
 	// 1. File metadata is small (~200 bytes per file, 1M files = ~200MB)
 	// 2. Chunking requires full file list to group files into ~2GB chunks
 	// 3. Incremental sync needs to filter across all files by LastModified
-	err := s.store.List(ctx, s.config.PathPrefix, func(obj objstorage.ObjectInfo) error {
+	err := s.store.List(ctx, listPrefix, func(obj objstorage.ObjectInfo) error {
 		// Skip directories (keys ending with /)
 		if strings.HasSuffix(obj.Key, "/") {
 			return nil

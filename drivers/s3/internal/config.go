@@ -43,6 +43,7 @@ type Config struct {
 	BucketName      string `json:"bucket_name"`
 	Region          string `json:"region"`
 	PathPrefix      string `json:"path_prefix"`
+	dirPrefix       bool   // true when the raw path_prefix ended with "/"
 	AccessKeyID     string `json:"access_key_id"`
 	SecretAccessKey string `json:"secret_access_key"`
 	Endpoint        string `json:"endpoint"` // Optional: for S3-compatible services like MinIO
@@ -161,12 +162,26 @@ func (c *Config) Validate() error {
 		return err
 	}
 
-	// Normalize path prefix (remove leading/trailing slashes)
+	// Normalize path prefix (remove leading/trailing slashes) while remembering
+	// whether the caller explicitly specified a directory prefix with a trailing slash.
 	if c.PathPrefix != "" {
+		c.dirPrefix = strings.HasSuffix(c.PathPrefix, "/")
 		c.PathPrefix = strings.Trim(c.PathPrefix, "/")
+		if c.PathPrefix == "" {
+			c.dirPrefix = false
+		}
 	}
 
 	return nil
+}
+
+// listPrefix returns the prefix to pass to S3 object listing, preserving a trailing
+// slash when path_prefix explicitly ended with one so sibling prefixes are excluded.
+func (c *Config) listPrefix() string {
+	if c.PathPrefix != "" && c.dirPrefix {
+		return c.PathPrefix + "/"
+	}
+	return c.PathPrefix
 }
 
 // FileObject represents a file object in S3
