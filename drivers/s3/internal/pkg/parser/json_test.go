@@ -329,6 +329,13 @@ func TestJSONParserStreamRecords(t *testing.T) {
 			},
 		},
 		{
+			name:    "a malformed JSONL line returns an error instead of looping",
+			config:  JSONConfig{LineDelimited: true},
+			input:   "{\"id\": 1, \"name\": \"Alice\"}\n{\"id\": invalid, \"name\": \"Broken\"}\n{\"id\": 3, \"name\": \"Charlie\"}\n",
+			want:    []map[string]any{{"id": float64(1), "name": "Alice"}},
+			wantErr: "failed to decode JSON record 1",
+		},
+		{
 			name:     "a canceled context stops JSONL before any line",
 			config:   JSONConfig{LineDelimited: true},
 			input:    "{\"id\": 1}\n",
@@ -359,6 +366,13 @@ func TestJSONParserStreamRecords(t *testing.T) {
 				{"id": float64(1)},
 				{"id": float64(2)},
 			},
+		},
+		{
+			name:    "a malformed JSON array element returns an error instead of looping",
+			config:  JSONConfig{LineDelimited: false},
+			input:   `[{"id": 1}, {"id": invalid}, {"id": 3}]`,
+			want:    []map[string]any{{"id": float64(1)}},
+			wantErr: "failed to decode JSON record 1",
 		},
 		{
 			name:    "an empty file has no array to open",
